@@ -180,7 +180,8 @@ class EfspConnection:
         to_send.headers["efsp-interview-name"] = self.get_interview_name()
         resp = self._call_proxy(self.proxy_client.prepare_request(to_send))
         self.get_logger().info(
-            f"Called {to_send.method} on {to_send.url}, resp: {resp.response_code}", extra={"req-id": str(req_id)}
+            f"Called {to_send.method} on {to_send.url}, resp: {resp.response_code}",
+            extra={"req-id": str(req_id)},
         )
         return resp
 
