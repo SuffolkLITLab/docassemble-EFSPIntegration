@@ -73,6 +73,8 @@ data:
   california: California
   indiana: Indiana
   vermont: Vermont
+  # Tyler's separate "Integrator environment", for testing new features
+  integrator: Integrator
 ---
 code: |
   can_connect_to_proxy = proxy_conn.get_server_name().is_ok()

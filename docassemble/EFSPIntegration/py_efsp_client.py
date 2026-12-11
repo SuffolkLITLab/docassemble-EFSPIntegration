@@ -178,10 +178,12 @@ class EfspConnection:
         to_send.headers["efsp-request-id"] = str(req_id)
         to_send.headers["efsp-session-id"] = self.get_session_id()
         to_send.headers["efsp-interview-name"] = self.get_interview_name()
+        resp = self._call_proxy(self.proxy_client.prepare_request(to_send))
         self.get_logger().info(
-            f"Calling {to_send.method} on {to_send.url}", extra={"req-id": str(req_id)}
+            f"Called {to_send.method} on {to_send.url}, resp: {resp.response_code}",
+            extra={"req-id": str(req_id)},
         )
-        return self._call_proxy(self.proxy_client.prepare_request(to_send))
+        return resp
 
     def get_session_id(self):
         if not hasattr(self, "session_id"):
