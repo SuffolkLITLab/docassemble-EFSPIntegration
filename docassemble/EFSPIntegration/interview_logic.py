@@ -454,7 +454,7 @@ def make_filters(
 def filter_codes(
     options: Iterable,
     filters: Iterable[Union[Callable[..., bool], SearchType]],
-    default: str,
+    default: Optional[str],
     exclude: Union[Callable[..., bool], SearchType, None] = None,
 ) -> Tuple[List[Any], Optional[str]]:
     """Given a list of filter functions from most specific to least specific,
@@ -476,9 +476,11 @@ def filter_codes(
     if len(codes) == 1:
         return codes, codes[0][0]
     elif len(codes) == 0:
-        log_error_and_notify(
-            f"Warning! No existing codes matched filters ({filters})! Falling back to default, but this is unchecked and dangerous. It will be removed in the future. (all of the options: {options})"
-        )
+        # default being None is the new behavior, so not an issue
+        if default is not None:
+            log_error_and_notify(
+                f"Warning! No existing codes matched filters ({filters})! Falling back to default ({default}), but this is unchecked and dangerous. It will be removed in the future. (all of the options: {options})"
+            )
         return list(options), default
     else:
         log(
