@@ -100,14 +100,33 @@ class ALVisiblePassword(CustomDataType):
     javascript = _visible_password_js
 
 
+def address_fields_restrict_states(
+    address_fields, jurisdiction_id: str, country_code: Optional[str] = None
+):
+    for field in address_fields:
+        if field.get("field", "").endswith(".zip"):
+            field["required"] = True  # type: ignore
+        if jurisdiction_id == "massachusetts" and field.get("field", "").endswith(
+            ".state"
+        ):
+            field["code"] = (
+                "{{k:v for k, v in states_list(country_code='{}').items() if k not in ['UM', 'PR', 'MP', 'VI', 'AS', 'GU']}}".format(
+                    country_code or "US"
+                )
+            )
+    return address_fields
+
+
 def address_fields_with_defaults(
     proxy_conn, person: ALIndividual, is_admin: bool, **kwargs
 ):
     address_fields = person.address_fields(**kwargs)
     # Efiling requires zip most of the time, enough for us to require it
-    for field in address_fields:
-        if field.get("field", "").endswith(".zip"):
-            field["required"] = True  # type: ignore
+    address_fields = address_fields_restrict_states(
+        address_fields,
+        proxy_conn.default_jurisdiction,
+        kwargs.get("country_code", "US"),
+    )
     if is_admin:
         # Don't autofill if the person is an admin
         return address_fields
