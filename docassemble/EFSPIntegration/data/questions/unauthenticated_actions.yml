@@ -204,7 +204,8 @@ fields:
     required: False
   - City: person_to_reg.address.city
   - State: person_to_reg.address.state
-    code: states_list()
+    code: |
+      {k:v for k, v in states_list().items() if k not in ['UM', 'PR', 'MP', 'VI', 'AS', 'GU']} if jurisdiction_id == 'massachusetts' else states_list()
   - Zip: person_to_reg.address.zip
 ---
 code: |
